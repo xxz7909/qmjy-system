@@ -1,0 +1,490 @@
+[
+  {
+    "name": "网络",
+    "description": null,
+    "sort_order": 1,
+    "is_active": true,
+    "media_sources": [
+      {
+        "name": "市场口碑",
+        "description": null,
+        "sort_order": 1,
+        "is_active": true,
+        "media_details": []
+      },
+      {
+        "name": "新媒体平台",
+        "description": null,
+        "sort_order": 2,
+        "is_active": true,
+        "media_details": [
+          {
+            "name": "抖音",
+            "description": null,
+            "sort_order": 1,
+            "is_active": true
+          },
+          {
+            "name": "快手",
+            "description": null,
+            "sort_order": 2,
+            "is_active": true
+          },
+          {
+            "name": "微信视频号",
+            "description": null,
+            "sort_order": 3,
+            "is_active": true
+          },
+          {
+            "name": "小红书",
+            "description": null,
+            "sort_order": 4,
+            "is_active": true
+          },
+          {
+            "name": "B站",
+            "description": null,
+            "sort_order": 5,
+            "is_active": true
+          }
+        ]
+      },
+      {
+        "name": "SEM平台",
+        "description": null,
+        "sort_order": 3,
+        "is_active": true,
+        "media_details": [
+          {
+            "name": "百度推广",
+            "description": null,
+            "sort_order": 1,
+            "is_active": true
+          },
+          {
+            "name": "中心来电",
+            "description": null,
+            "sort_order": 2,
+            "is_active": true
+          },
+          {
+            "name": "在线报名/网站留言",
+            "description": null,
+            "sort_order": 3,
+            "is_active": true
+          },
+          {
+            "name": "百度表单",
+            "description": null,
+            "sort_order": 4,
+            "is_active": true
+          },
+          {
+            "name": "360推广",
+            "description": null,
+            "sort_order": 5,
+            "is_active": true
+          },
+          {
+            "name": "搜狗推广",
+            "description": null,
+            "sort_order": 6,
+            "is_active": true
+          },
+          {
+            "name": "神马搜索",
+            "description": null,
+            "sort_order": 7,
+            "is_active": true
+          },
+          {
+            "name": "直接上门",
+            "description": null,
+            "sort_order": 8,
+            "is_active": true
+          }
+        ]
+      },
+      {
+        "name": "信息流",
+        "description": null,
+        "sort_order": 4,
+        "is_active": true,
+        "media_details": [
+          {
+            "name": "移动DSP",
+            "description": null,
+            "sort_order": 1,
+            "is_active": true
+          },
+          {
+            "name": "广点通",
+            "description": null,
+            "sort_order": 2,
+            "is_active": true
+          },
+          {
+            "name": "智汇推",
+            "description": null,
+            "sort_order": 3,
+            "is_active": true
+          },
+          {
+            "name": "百度网盟",
+            "description": null,
+            "sort_order": 4,
+            "is_active": true
+          },
+          {
+            "name": "百度推课",
+            "description": null,
+            "sort_order": 5,
+            "is_active": true
+          },
+          {
+            "name": "百度知识",
+            "description": null,
+            "sort_order": 6,
+            "is_active": true
+          }
+        ]
+      },
+      {
+        "name": "网络合作伙伴",
+        "description": null,
+        "sort_order": 5,
+        "is_active": true,
+        "media_details": [
+          {
+            "name": "百教网",
+            "description": null,
+            "sort_order": 1,
+            "is_active": true
+          },
+          {
+            "name": "91搜客",
+            "description": null,
+            "sort_order": 2,
+            "is_active": true
+          },
+          {
+            "name": "知了好学",
+            "description": null,
+            "sort_order": 3,
+            "is_active": true
+          },
+          {
+            "name": "坦途网",
+            "description": null,
+            "sort_order": 4,
+            "is_active": true
+          },
+          {
+            "name": "厚学网",
+            "description": null,
+            "sort_order": 5,
+            "is_active": true
+          },
+          {
+            "name": "今日头条",
+            "description": null,
+            "sort_order": 6,
+            "is_active": true
+          },
+          {
+            "name": "大众点评",
+            "description": null,
+            "sort_order": 7,
+            "is_active": true
+          },
+          {
+            "name": "58同城",
+            "description": null,
+            "sort_order": 8,
+            "is_active": true
+          },
+          {
+            "name": "其他网络",
+            "description": null,
+            "sort_order": 9,
+            "is_active": true
+          }
+        ]
+      },
+      {
+        "name": "免费推广",
+        "description": null,
+        "sort_order": 6,
+        "is_active": true,
+        "media_details": [
+          {
+            "name": "社交-抖音",
+            "description": null,
+            "sort_order": 1,
+            "is_active": true
+          },
+          {
+            "name": "社交-快手",
+            "description": null,
+            "sort_order": 2,
+            "is_active": true
+          },
+          {
+            "name": "社交-微信视频号",
+            "description": null,
+            "sort_order": 3,
+            "is_active": true
+          },
+          {
+            "name": "社交-小红书",
+            "description": null,
+            "sort_order": 4,
+            "is_active": true
+          },
+          {
+            "name": "社交-B站",
+            "description": null,
+            "sort_order": 5,
+            "is_active": true
+          },
+          {
+            "name": "问答-百度知道",
+            "description": null,
+            "sort_order": 6,
+            "is_active": true
+          },
+          {
+            "name": "问答-知乎",
+            "description": null,
+            "sort_order": 7,
+            "is_active": true
+          },
+          {
+            "name": "分类信息-58同城",
+            "description": null,
+            "sort_order": 8,
+            "is_active": true
+          },
+          {
+            "name": "分类信息-518网",
+            "description": null,
+            "sort_order": 9,
+            "is_active": true
+          },
+          {
+            "name": "地图-百度",
+            "description": null,
+            "sort_order": 10,
+            "is_active": true
+          },
+          {
+            "name": "地图-腾讯",
+            "description": null,
+            "sort_order": 11,
+            "is_active": true
+          },
+          {
+            "name": "地图-高德",
+            "description": null,
+            "sort_order": 12,
+            "is_active": true
+          },
+          {
+            "name": "视频-优酷",
+            "description": null,
+            "sort_order": 13,
+            "is_active": true
+          },
+          {
+            "name": "视频-爱奇艺",
+            "description": null,
+            "sort_order": 14,
+            "is_active": true
+          },
+          {
+            "name": "免费网络",
+            "description": null,
+            "sort_order": 15,
+            "is_active": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "渠道",
+    "description": null,
+    "sort_order": 2,
+    "is_active": true,
+    "media_sources": [
+      {
+        "name": "渠道人资",
+        "description": null,
+        "sort_order": 1,
+        "is_active": true,
+        "media_details": []
+      }
+    ]
+  },
+  {
+    "name": "口碑",
+    "description": null,
+    "sort_order": 3,
+    "is_active": true,
+    "media_sources": [
+      {
+        "name": "咨询师口碑",
+        "description": null,
+        "sort_order": 1,
+        "is_active": true,
+        "media_details": [
+          {
+            "name": "总部口碑",
+            "description": null,
+            "sort_order": 1,
+            "is_active": true
+          },
+          {
+            "name": "教质口碑",
+            "description": null,
+            "sort_order": 2,
+            "is_active": true
+          },
+          {
+            "name": "学术口碑",
+            "description": null,
+            "sort_order": 3,
+            "is_active": true
+          },
+          {
+            "name": "校园口碑",
+            "description": null,
+            "sort_order": 4,
+            "is_active": true
+          },
+          {
+            "name": "其他口碑",
+            "description": null,
+            "sort_order": 5,
+            "is_active": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "校区新媒体",
+    "description": null,
+    "sort_order": 4,
+    "is_active": true,
+    "media_sources": [
+      {
+        "name": "每一位老师",
+        "description": null,
+        "sort_order": 1,
+        "is_active": true,
+        "media_details": [
+          {
+            "name": "抖音",
+            "description": null,
+            "sort_order": 1,
+            "is_active": true
+          },
+          {
+            "name": "快手",
+            "description": null,
+            "sort_order": 2,
+            "is_active": true
+          },
+          {
+            "name": "微信视频号",
+            "description": null,
+            "sort_order": 3,
+            "is_active": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "户外",
+    "description": null,
+    "sort_order": 5,
+    "is_active": true,
+    "media_sources": [
+      {
+        "name": "合作活动",
+        "description": null,
+        "sort_order": 1,
+        "is_active": true,
+        "media_details": [
+          {
+            "name": "招聘会",
+            "description": null,
+            "sort_order": 1,
+            "is_active": true
+          },
+          {
+            "name": "校园活动",
+            "description": null,
+            "sort_order": 2,
+            "is_active": true
+          },
+          {
+            "name": "大学合作",
+            "description": null,
+            "sort_order": 3,
+            "is_active": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "招转",
+    "description": null,
+    "sort_order": 6,
+    "is_active": true,
+    "media_sources": [
+      {
+        "name": "招聘转化",
+        "description": null,
+        "sort_order": 1,
+        "is_active": true,
+        "media_details": [
+          {
+            "name": "58同城",
+            "description": null,
+            "sort_order": 1,
+            "is_active": true
+          },
+          {
+            "name": "赶集网",
+            "description": null,
+            "sort_order": 2,
+            "is_active": true
+          },
+          {
+            "name": "河北搜才",
+            "description": null,
+            "sort_order": 3,
+            "is_active": true
+          },
+          {
+            "name": "智联招聘",
+            "description": null,
+            "sort_order": 4,
+            "is_active": true
+          },
+          {
+            "name": "其他网站",
+            "description": null,
+            "sort_order": 5,
+            "is_active": true
+          }
+        ]
+      }
+    ]
+  }
+]

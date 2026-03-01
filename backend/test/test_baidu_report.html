@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>百度一站式多渠道报告 API 测试页面</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f7fa;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #1a73e8;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .card-header {
+            background: #1a73e8;
+            color: white;
+            padding: 15px 20px;
+            font-weight: 600;
+        }
+        
+        .card-body {
+            padding: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #1a73e8;
+            box-shadow: 0 0 0 2px rgba(26,115,232,0.2);
+        }
+        
+        .row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .col {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: #1a73e8;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #1557b0;
+        }
+        
+        .btn-success {
+            background: #34a853;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #2d8f47;
+        }
+        
+        .btn-warning {
+            background: #fbbc04;
+            color: #333;
+        }
+        
+        .btn-warning:hover {
+            background: #e5ab00;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+        
+        .response-area {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            word-break: break-all;
+            max-height: 400px;
+            overflow-y: auto;
+            min-height: 100px;
+        }
+        
+        .status {
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+        
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .checkbox-item input {
+            width: auto;
+        }
+        
+        .tips {
+            background: #e8f4fd;
+            border-left: 4px solid #1a73e8;
+            padding: 12px 15px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #555;
+        }
+        
+        .tips strong {
+            color: #1a73e8;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .data-table {
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 百度一站式多渠道报告 API 测试</h1>
+        
+        <!-- 配置区域 -->
+        <div class="card">
+            <div class="card-header">⚙️ 基础配置</div>
+            <div class="card-body">
+                <div class="tips">
+                    <strong>提示：</strong>请先完成OAuth授权，才能调用报告接口。
+                    如果还未授权，请先点击"生成授权链接"获取授权URL。
+                </div>
+                
+                <div class="row">
+                    <div class="col">
+                        <div class="form-group">
+                            <label>API 基础地址</label>
+                            <input type="text" id="baseUrl" value="http://localhost:8000/api/v1/baidu-marketing">
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="form-group">
+                            <label>用户ID (user_id)</label>
+                            <input type="number" id="userId" value="22939007">
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="form-group">
+                            <label>用户名 (user_name)</label>
+                            <input type="text" id="userName" value="" placeholder="推广账户名称">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="checkTokens()">检查授权状态</button>
+                    <button class="btn btn-warning" onclick="generateAuthUrl()">生成授权链接</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 报告查询 -->
+        <div class="card">
+            <div class="card-header">📊 一站式多渠道报告查询</div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col">
+                        <div class="form-group">
+                            <label>开始日期</label>
+                            <input type="date" id="startDate">
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="form-group">
+                            <label>结束日期</label>
+                            <input type="date" id="endDate">
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="form-group">
+                            <label>时间粒度</label>
+                            <select id="timeUnit">
+                                <option value="DAY">按天 (DAY)</option>
+                                <option value="HOUR">按小时 (HOUR)</option>
+                                <option value="WEEK">按周 (WEEK)</option>
+                                <option value="MONTH">按月 (MONTH)</option>
+                                <option value="SUMMARY">汇总 (SUMMARY)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>投放渠道</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="product0" value="0" checked>
+                            搜索推广 (0)
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="product1" value="1" checked>
+                            信息流推广 (1)
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="product3" value="3">
+                            阿拉丁推广 (3)
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="product4" value="4">
+                            知识营销 (4)
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>返回字段</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="col_product" value="product" checked>
+                            渠道 (product)
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="col_date" value="date" checked>
+                            日期 (date)
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="col_impression" value="impression" checked>
+                            展现 (impression)
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="col_click" value="click" checked>
+                            点击 (click)
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="col_cost" value="cost" checked>
+                            消费 (cost)
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="col_ctr" value="ctr">
+                            点击率 (ctr)
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="col_cpc" value="cpc">
+                            平均点击价格 (cpc)
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-success" onclick="queryMultiChannelReport()">查询多渠道报告</button>
+                    <button class="btn btn-primary" onclick="queryDailyReport()">每日展点消</button>
+                    <button class="btn btn-primary" onclick="querySummaryReport()">时间段汇总</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 响应结果 -->
+        <div class="card">
+            <div class="card-header">📋 响应结果</div>
+            <div class="card-body">
+                <div id="responseStatus"></div>
+                <div class="loading" id="loading">⏳ 请求中...</div>
+                <div class="response-area" id="responseArea">// 响应数据将显示在这里</div>
+                
+                <!-- 数据表格展示 -->
+                <div id="dataTableContainer" class="data-table" style="display: none;">
+                    <h3 style="margin: 20px 0 10px;">📈 数据可视化</h3>
+                    <table id="dataTable">
+                        <thead id="tableHead"></thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 请求记录 -->
+        <div class="card">
+            <div class="card-header">📝 请求详情</div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label>请求URL</label>
+                    <input type="text" id="requestUrl" readonly>
+                </div>
+                <div class="form-group">
+                    <label>请求体 (JSON)</label>
+                    <textarea id="requestBody" rows="8" readonly style="font-family: monospace;"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 初始化日期
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date();
+            const lastWeek = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+            
+            document.getElementById('endDate').value = formatDate(today);
+            document.getElementById('startDate').value = formatDate(lastWeek);
+        });
+        
+        function formatDate(date) {
+            return date.toISOString().split('T')[0];
+        }
+        
+        function getBaseUrl() {
+            return document.getElementById('baseUrl').value.replace(/\/$/, '');
+        }
+        
+        function getUserId() {
+            return parseInt(document.getElementById('userId').value);
+        }
+        
+        function getUserName() {
+            return document.getElementById('userName').value;
+        }
+        
+        function getSelectedProducts() {
+            const products = [];
+            ['product0', 'product1', 'product3', 'product4'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el.checked) {
+                    products.push(parseInt(el.value));
+                }
+            });
+            return products;
+        }
+        
+        function getSelectedColumns() {
+            const columns = [];
+            ['col_product', 'col_date', 'col_impression', 'col_click', 'col_cost', 'col_ctr', 'col_cpc'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el.checked) {
+                    columns.push(el.value);
+                }
+            });
+            return columns;
+        }
+        
+        function showLoading() {
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('responseArea').textContent = '';
+            document.getElementById('dataTableContainer').style.display = 'none';
+        }
+        
+        function hideLoading() {
+            document.getElementById('loading').classList.remove('show');
+        }
+        
+        function showStatus(success, message) {
+            const el = document.getElementById('responseStatus');
+            el.className = 'status ' + (success ? 'status-success' : 'status-error');
+            el.textContent = message;
+        }
+        
+        function showResponse(data) {
+            document.getElementById('responseArea').textContent = JSON.stringify(data, null, 2);
+        }
+        
+        function showRequest(url, body) {
+            document.getElementById('requestUrl').value = url;
+            document.getElementById('requestBody').value = body ? JSON.stringify(body, null, 2) : '';
+        }
+        
+        function renderDataTable(rows) {
+            if (!rows || rows.length === 0) {
+                document.getElementById('dataTableContainer').style.display = 'none';
+                return;
+            }
+            
+            const productNames = {0: '搜索推广', 1: '信息流', 3: '阿拉丁', 4: '知识营销'};
+            const columns = Object.keys(rows[0]);
+            
+            // 表头
+            const thead = document.getElementById('tableHead');
+            thead.innerHTML = '<tr>' + columns.map(col => `<th>${col}</th>`).join('') + '</tr>';
+            
+            // 表体
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = rows.slice(0, 50).map(row => {
+                return '<tr>' + columns.map(col => {
+                    let val = row[col];
+                    if (col === 'product') {
+                        val = productNames[val] || val;
+                    } else if (col === 'cost' || col === 'cpc') {
+                        val = '¥' + (val || 0).toLocaleString('zh-CN', {minimumFractionDigits: 2});
+                    } else if (col === 'ctr') {
+                        val = ((val || 0) * 100).toFixed(2) + '%';
+                    } else if (typeof val === 'number') {
+                        val = val.toLocaleString('zh-CN');
+                    }
+                    return `<td>${val}</td>`;
+                }).join('') + '</tr>';
+            }).join('');
+            
+            document.getElementById('dataTableContainer').style.display = 'block';
+        }
+        
+        async function makeRequest(url, method = 'GET', body = null) {
+            showLoading();
+            showRequest(url, body);
+            
+            try {
+                const options = {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                };
+                
+                if (body) {
+                    options.body = JSON.stringify(body);
+                }
+                
+                const response = await fetch(url, options);
+                const data = await response.json();
+                
+                hideLoading();
+                showResponse(data);
+                
+                if (response.ok && data.code === 0) {
+                    showStatus(true, `✅ 请求成功 (HTTP ${response.status})`);
+                    return { success: true, data };
+                } else {
+                    showStatus(false, `❌ 请求失败 (code: ${data.code})`);
+                    return { success: false, data };
+                }
+            } catch (error) {
+                hideLoading();
+                showStatus(false, `❌ 请求异常: ${error.message}`);
+                showResponse({ error: error.message });
+                return { success: false, error };
+            }
+        }
+        
+        // ==================== API调用函数 ====================
+        
+        async function checkTokens() {
+            const url = `${getBaseUrl()}/tokens`;
+            const result = await makeRequest(url, 'GET');
+            
+            if (result.success && result.data.data && result.data.data.length > 0) {
+                const tokens = result.data.data;
+                alert(`已授权 ${tokens.length} 个用户:\n` + 
+                    tokens.map(t => `- ${t.user_name} (ID: ${t.user_id})`).join('\n'));
+                    
+                // 自动填充第一个用户信息
+                if (!getUserName() && tokens[0]) {
+                    document.getElementById('userName').value = tokens[0].user_name;
+                    document.getElementById('userId').value = tokens[0].user_id;
+                }
+            } else {
+                alert('没有已授权的用户，请先生成授权链接并完成授权');
+            }
+        }
+        
+        async function generateAuthUrl() {
+            const url = `${getBaseUrl()}/auth/generate-url`;
+            const body = {
+                scope: "1007690",
+                state: "test_" + Date.now()
+            };
+            
+            const result = await makeRequest(url, 'POST', body);
+            
+            if (result.success && result.data.data && result.data.data.auth_url) {
+                const authUrl = result.data.data.auth_url;
+                const copyUrl = confirm('授权链接已生成！\n\n是否复制到剪贴板？\n\n' + authUrl);
+                if (copyUrl) {
+                    navigator.clipboard.writeText(authUrl).then(() => {
+                        alert('链接已复制！请发送给推广用户进行授权。');
+                    });
+                }
+            }
+        }
+        
+        async function queryMultiChannelReport() {
+            if (!getUserName()) {
+                alert('请先填写用户名 (user_name)');
+                return;
+            }
+            
+            const url = `${getBaseUrl()}/api/report/multi-channel`;
+            const body = {
+                user_name: getUserName(),
+                user_id: getUserId(),
+                start_date: document.getElementById('startDate').value,
+                end_date: document.getElementById('endDate').value,
+                time_unit: document.getElementById('timeUnit').value,
+                columns: getSelectedColumns(),
+                products: getSelectedProducts(),
+                start_row: 0,
+                row_count: 200,
+                need_sum: false
+            };
+            
+            const result = await makeRequest(url, 'POST', body);
+            
+            if (result.success && result.data.data && result.data.data.rows) {
+                renderDataTable(result.data.data.rows);
+            }
+        }
+        
+        async function queryDailyReport() {
+            if (!getUserName()) {
+                alert('请先填写用户名 (user_name)');
+                return;
+            }
+            
+            const url = `${getBaseUrl()}/api/report/daily-cost`;
+            const body = {
+                user_name: getUserName(),
+                user_id: getUserId(),
+                start_date: document.getElementById('startDate').value,
+                end_date: document.getElementById('endDate').value,
+                products: getSelectedProducts()
+            };
+            
+            const result = await makeRequest(url, 'POST', body);
+            
+            if (result.success && result.data.data && result.data.data.rows) {
+                renderDataTable(result.data.data.rows);
+            }
+        }
+        
+        async function querySummaryReport() {
+            if (!getUserName()) {
+                alert('请先填写用户名 (user_name)');
+                return;
+            }
+            
+            const url = `${getBaseUrl()}/api/report/summary-cost`;
+            const body = {
+                user_name: getUserName(),
+                user_id: getUserId(),
+                start_date: document.getElementById('startDate').value,
+                end_date: document.getElementById('endDate').value,
+                products: getSelectedProducts()
+            };
+            
+            const result = await makeRequest(url, 'POST', body);
+            
+            if (result.success && result.data.data && result.data.data.rows) {
+                renderDataTable(result.data.data.rows);
+            }
+        }
+    </script>
+</body>
+</html>

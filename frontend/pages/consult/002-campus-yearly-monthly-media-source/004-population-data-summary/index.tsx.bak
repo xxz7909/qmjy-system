@@ -1,0 +1,488 @@
+/**
+ * 004校区各类人群数据汇总
+ * 按人群类型（大学生、高中/中专、初中生、空白）分析转化率
+ * 根据配置中心规则：网络（新媒体平台、常规SEM、合作伙伴、免费推广）、渠道、口碑、校区新媒体
+ */
+import React, { useState, useEffect, useCallback, useMemo } from 'react'
+import {
+  Card,
+  Table,
+  DatePicker,
+  Space,
+  Tabs,
+  Button,
+  Switch,
+  Typography,
+  message,
+  Tabs,
+  Spin,
+  Button,
+  Row,
+  Col,
+  Switch,
+} from 'antd'
+import {
+  ReloadOutlined,
+} from '@ant-design/icons'
+import type { ColumnsType } from 'antd/es/table'
+import dayjs from 'dayjs'
+import { useCampusStore } from '@/stores/campusStore'
+import { NoCopyContainer } from '@/components/common'
+import * as consultApi from '@/pages/consult/type-count-system/api'
+import type { ConsultationRecord, ConsultationQueryParams } from '@/pages/consult/type-count-system/types'
+
+const { Title, Text } = Typography
+const { RangePicker } = DatePicker
+
+// 人群类型
+const POPULATION_TYPES = ['大学生', '高中、中专', '初中生', '空白'] as const
+type PopulationType = typeof POPULATION_TYPES[number]
+
+// Tab类型
+type TabKey = 'sem' | 'channel' | 'total'
+
+// 咨询师人群数据
+interface ConsultantPopulationData {
+  key: string
+  consultant: string
+  // 各人群类型数据
+  [key: string]: any
+}
+
+// 来源人群汇总数据
+interface SourcePopulationSummary {
+  key: string
+  source: string
+  合计_咨询量: number
+  合计_上门: number
+  合计_报名: number
+  大学生_咨询量: number
+  大学生_上门: number
+  大学生_报名: number
+  高中中专_咨询量: number
+  高中中专_上门: number
+  高中中专_报名: number
+  初中生_咨询量: number
+  初中生_上门: number
+  初中生_报名: number
+  空白_咨询量: number
+  空白_上门: number
+  空白_报名: number
+}
+
+// 根据学历判断人群类型
+const getPopulationType = (education: string | null): PopulationType => {
+  if (!education) return '空白'
+  const edu = education.trim()
+  if (['大专', '本科', '硕士', '大专应届', '本科待业'].includes(edu)) {
+    return '大学生'
+  }
+  if (['高中', '中专', '高中在读', '中专应届', '中专在读', '高中应届'].includes(edu)) {
+    return '高中、中专'
+  }
+  if (['初中', '初中待业', '初中在读'].includes(edu)) {
+    return '初中生'
+  }
+  return '空白'
+}
+
+const PopulationDataSummary: React.FC = () => {
+  const { currentCampus, getAllCampuses, setCampus } = useCampusStore()
+  const allCampuses = getAllCampuses()
+  const defaultCampus = allCampuses[0]?.name ?? '盛邦校区'
+  const activeCampus = currentCampus ?? defaultCampus
+
+  useEffect(() => {
+    if (!currentCampus && defaultCampus) {
+      setCampus(defaultCampus)
+    }
+  }, [currentCampus, defaultCampus, setCampus])
+
+  const [loading, setLoading] = useState(false)
+  const [rawData, setRawData] = useState<ConsultationRecord[]>([])
+  const [activeTab, setActiveTab] = useState<TabKey>('sem')
+  const [allCampusMode, setAllCampusMode] = useState(false)
+  const [dateRange, setDateRange] = useState<[dayjs.Dayjs, dayjs.Dayjs]>([
+    dayjs().startOf('month'),
+    dayjs()
+  ])
+
+  // 加载数据
+  const loadData = useCallback(async () => {
+    setLoading(true)
+    try {
+      const params: ConsultationQueryParams = {
+        // 全部校区模式时不传campus参数
+        ...(allCampusMode ? {} : { campus: activeCampus }),
+        start_date: dateRange[0].format('YYYY-MM-DD'),
+        end_date: dateRange[1].format('YYYY-MM-DD'),
+        page: 1,
+        page_size: 1000,
+      }
+      
+      const response = await consultApi.getConsultationRecords(params)
+      setRawData(response.数据列表)
+    } catch (error) {
+      console.error('加载数据失败:', error)
+      message.error('加载数据失败')
+    } finally {
+      setLoading(false)
+    }
+  }, [activeCampus, dateRange, allCampusMode])
+
+  useEffect(() => {
+    loadData()
+  }, [loadData])
+
+  // 根据Tab过滤数据
+  const getFilteredData = useCallback(() => {
+    switch (activeTab) {
+      case 'sem':
+        return rawData.filter(r => r.量来源 === '网络')
+      case 'channel':
+        return rawData.filter(r => r.量来源 === '渠道')
+      case 'total':
+        return rawData
+      default:
+        return rawData
+    }
+  }, [activeTab, rawData])
+
+  // 按来源和人群汇总
+  const getSourcePopulationSummary = useCallback((): SourcePopulationSummary[] => {
+    const filteredData = getFilteredData()
+    
+    // 按来源分组
+    const sourceMap = new Map<string, ConsultationRecord[]>()
+    filteredData.forEach(record => {
+      const source = record.媒体来源 || '其他'
+      if (!sourceMap.has(source)) {
+        sourceMap.set(source, [])
+      }
+      sourceMap.get(source)!.push(record)
+    })
+    
+    const result: SourcePopulationSummary[] = []
+    sourceMap.forEach((records, source) => {
+      const summary: SourcePopulationSummary = {
+        key: source,
+        source,
+        合计_咨询量: records.length,
+        合计_上门: records.filter(r => r.是否上门 === 1).length,
+        合计_报名: records.filter(r => r.是否报名 === 1).length,
+        大学生_咨询量: 0,
+        大学生_上门: 0,
+        大学生_报名: 0,
+        高中中专_咨询量: 0,
+        高中中专_上门: 0,
+        高中中专_报名: 0,
+        初中生_咨询量: 0,
+        初中生_上门: 0,
+        初中生_报名: 0,
+        空白_咨询量: 0,
+        空白_上门: 0,
+        空白_报名: 0,
+      }
+      
+      records.forEach(record => {
+        const popType = getPopulationType(record.学历)
+        const prefix = popType === '高中、中专' ? '高中中专' : popType
+        
+        summary[`${prefix}_咨询量` as keyof SourcePopulationSummary]++
+        if (record.是否上门 === 1) {
+          (summary as any)[`${prefix}_上门`]++
+        }
+        if (record.是否报名 === 1) {
+          (summary as any)[`${prefix}_报名`]++
+        }
+      })
+      
+      result.push(summary)
+    })
+    
+    return result.sort((a, b) => b.合计_咨询量 - a.合计_咨询量)
+  }, [getFilteredData])
+
+  // 按咨询师和人群汇总
+  const getConsultantPopulationData = useCallback((): ConsultantPopulationData[] => {
+    const filteredData = getFilteredData()
+    
+    // 按咨询师分组
+    const consultantMap = new Map<string, ConsultationRecord[]>()
+    filteredData.forEach(record => {
+      const consultant = record.咨询师 || '未分配'
+      if (!consultantMap.has(consultant)) {
+        consultantMap.set(consultant, [])
+      }
+      consultantMap.get(consultant)!.push(record)
+    })
+    
+    const result: ConsultantPopulationData[] = []
+    consultantMap.forEach((records, consultant) => {
+      const row: ConsultantPopulationData = {
+        key: consultant,
+        consultant,
+      }
+      
+      // 计算各人群数据
+      POPULATION_TYPES.forEach(popType => {
+        const prefix = popType === '高中、中专' ? '高中中专' : popType
+        const popRecords = records.filter(r => getPopulationType(r.学历) === popType)
+        
+        row[`${prefix}_咨询量`] = popRecords.length
+        row[`${prefix}_上门`] = popRecords.filter(r => r.是否上门 === 1).length
+        row[`${prefix}_报名`] = popRecords.filter(r => r.是否报名 === 1).length
+        row[`${prefix}_上门率`] = popRecords.length > 0 
+          ? (popRecords.filter(r => r.是否上门 === 1).length / popRecords.length * 100).toFixed(2) + '%'
+          : '0.00%'
+        row[`${prefix}_总转`] = popRecords.length > 0 
+          ? (popRecords.filter(r => r.是否报名 === 1).length / popRecords.length * 100).toFixed(2) + '%'
+          : '0.00%'
+      })
+      
+      result.push(row)
+    })
+    
+    return result.sort((a, b) => (b['大学生_咨询量'] || 0) - (a['大学生_咨询量'] || 0))
+  }, [getFilteredData])
+
+  // 人群汇总统计
+  const getPopulationTotals = useCallback(() => {
+    const filteredData = getFilteredData()
+    
+    const totals: Record<string, { 咨询量: number; 上门: number; 报名: number }> = {
+      合计: { 咨询量: filteredData.length, 上门: 0, 报名: 0 },
+      大学生: { 咨询量: 0, 上门: 0, 报名: 0 },
+      '高中、中专': { 咨询量: 0, 上门: 0, 报名: 0 },
+      初中生: { 咨询量: 0, 上门: 0, 报名: 0 },
+      空白: { 咨询量: 0, 上门: 0, 报名: 0 },
+    }
+    
+    filteredData.forEach(record => {
+      const popType = getPopulationType(record.学历)
+      totals[popType].咨询量++
+      if (record.是否上门 === 1) {
+        totals[popType].上门++
+        totals.合计.上门++
+      }
+      if (record.是否报名 === 1) {
+        totals[popType].报名++
+        totals.合计.报名++
+      }
+    })
+    
+    return totals
+  }, [getFilteredData])
+
+  // 来源汇总表格列
+  const sourceColumns: ColumnsType<SourcePopulationSummary> = [
+    { title: '来源', dataIndex: 'source', key: 'source', width: 100, fixed: 'left' },
+    { title: '合计-咨询量', dataIndex: '合计_咨询量', key: '合计_咨询量', width: 80, align: 'center' },
+    { title: '合计-上门', dataIndex: '合计_上门', key: '合计_上门', width: 70, align: 'center' },
+    { title: '合计-报名', dataIndex: '合计_报名', key: '合计_报名', width: 70, align: 'center' },
+    { title: '大学生-咨询量', dataIndex: '大学生_咨询量', key: '大学生_咨询量', width: 90, align: 'center' },
+    { title: '大学生-上门', dataIndex: '大学生_上门', key: '大学生_上门', width: 80, align: 'center' },
+    { title: '大学生-报名', dataIndex: '大学生_报名', key: '大学生_报名', width: 80, align: 'center' },
+    { title: '高中中专-咨询量', dataIndex: '高中中专_咨询量', key: '高中中专_咨询量', width: 100, align: 'center' },
+    { title: '高中中专-上门', dataIndex: '高中中专_上门', key: '高中中专_上门', width: 90, align: 'center' },
+    { title: '高中中专-报名', dataIndex: '高中中专_报名', key: '高中中专_报名', width: 90, align: 'center' },
+    { title: '初中生-咨询量', dataIndex: '初中生_咨询量', key: '初中生_咨询量', width: 90, align: 'center' },
+    { title: '初中生-上门', dataIndex: '初中生_上门', key: '初中生_上门', width: 80, align: 'center' },
+    { title: '初中生-报名', dataIndex: '初中生_报名', key: '初中生_报名', width: 80, align: 'center' },
+    { title: '空白-咨询量', dataIndex: '空白_咨询量', key: '空白_咨询量', width: 80, align: 'center' },
+    { title: '空白-上门', dataIndex: '空白_上门', key: '空白_上门', width: 70, align: 'center' },
+    { title: '空白-报名', dataIndex: '空白_报名', key: '空白_报名', width: 70, align: 'center' },
+  ]
+
+  // 咨询师表格列（按人群分组）
+  const consultantColumns: ColumnsType<ConsultantPopulationData> = [
+    { title: '咨询师', dataIndex: 'consultant', key: 'consultant', width: 80, fixed: 'left' },
+    {
+      title: '大学生',
+      children: [
+        { title: '咨询量', dataIndex: '大学生_咨询量', key: '大学生_咨询量', width: 70, align: 'center' },
+        { title: '上门', dataIndex: '大学生_上门', key: '大学生_上门', width: 50, align: 'center' },
+        { title: '报名', dataIndex: '大学生_报名', key: '大学生_报名', width: 50, align: 'center' },
+        { title: '上门率', dataIndex: '大学生_上门率', key: '大学生_上门率', width: 70, align: 'center' },
+        { title: '总转', dataIndex: '大学生_总转', key: '大学生_总转', width: 60, align: 'center' },
+      ],
+    },
+    {
+      title: '高中、中专',
+      children: [
+        { title: '咨询量', dataIndex: '高中中专_咨询量', key: '高中中专_咨询量', width: 70, align: 'center' },
+        { title: '上门', dataIndex: '高中中专_上门', key: '高中中专_上门', width: 50, align: 'center' },
+        { title: '报名', dataIndex: '高中中专_报名', key: '高中中专_报名', width: 50, align: 'center' },
+        { title: '上门率', dataIndex: '高中中专_上门率', key: '高中中专_上门率', width: 70, align: 'center' },
+        { title: '总转', dataIndex: '高中中专_总转', key: '高中中专_总转', width: 60, align: 'center' },
+      ],
+    },
+    {
+      title: '初中生',
+      children: [
+        { title: '咨询量', dataIndex: '初中生_咨询量', key: '初中生_咨询量', width: 70, align: 'center' },
+        { title: '上门', dataIndex: '初中生_上门', key: '初中生_上门', width: 50, align: 'center' },
+        { title: '报名', dataIndex: '初中生_报名', key: '初中生_报名', width: 50, align: 'center' },
+        { title: '上门率', dataIndex: '初中生_上门率', key: '初中生_上门率', width: 70, align: 'center' },
+        { title: '总转', dataIndex: '初中生_总转', key: '初中生_总转', width: 60, align: 'center' },
+      ],
+    },
+    {
+      title: '空白',
+      children: [
+        { title: '咨询量', dataIndex: '空白_咨询量', key: '空白_咨询量', width: 70, align: 'center' },
+        { title: '上门', dataIndex: '空白_上门', key: '空白_上门', width: 50, align: 'center' },
+        { title: '报名', dataIndex: '空白_报名', key: '空白_报名', width: 50, align: 'center' },
+        { title: '上门率', dataIndex: '空白_上门率', key: '空白_上门率', width: 70, align: 'center' },
+        { title: '总转', dataIndex: '空白_总转', key: '空白_总转', width: 60, align: 'center' },
+      ],
+    },
+  ]
+
+  // Tab配置
+  const tabItems = [
+    { key: 'sem', label: 'SEM按人群转化率' },
+    { key: 'channel', label: '渠道按人群转化率' },
+    { key: 'total', label: '汇总' },
+  ]
+
+  const sourceData = getSourcePopulationSummary()
+  const consultantData = getConsultantPopulationData()
+  const populationTotals = getPopulationTotals()
+
+  // 计算转化率
+  const calcRate = (num: number, total: number) => 
+    total > 0 ? (num / total * 100).toFixed(2) + '%' : '0.00%'
+
+  return (
+    <NoCopyContainer warningMessage="咨询部门数据禁止复制">
+      <Card>
+        {/* 标题和筛选 */}
+        <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Title level={4} style={{ margin: 0, color: '#52c41a' }}>
+            {dateRange[0].format('M月D日')}-{dateRange[1].format('M月D日')} {allCampusMode ? '全部校区' : activeCampus}
+            {activeTab === 'sem' ? 'SEM' : activeTab === 'channel' ? '渠道' : ''}按人群转化率分析
+          </Title>
+          <Space>
+            <Text>全部校区:</Text>
+            <Switch checked={allCampusMode} onChange={setAllCampusMode} />
+            <RangePicker
+              value={dateRange}
+              onChange={(dates) => dates && setDateRange([dates[0]!, dates[1]!])}
+              format="YYYY-MM-DD"
+              allowClear={false}
+            />
+            <Button icon={<ReloadOutlined />} onClick={loadData}>刷新</Button>
+          </Space>
+        </div>
+
+        {/* 汇总统计表格 */}
+        <Card size="small" style={{ marginBottom: 16, background: '#ffffcc' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+            <thead>
+              <tr style={{ background: '#ffff99' }}>
+                <th style={{ border: '1px solid #ccc', padding: 4 }}></th>
+                <th style={{ border: '1px solid #ccc', padding: 4 }}>合计</th>
+                <th style={{ border: '1px solid #ccc', padding: 4 }}>大学生</th>
+                <th style={{ border: '1px solid #ccc', padding: 4 }}>高中、中专</th>
+                <th style={{ border: '1px solid #ccc', padding: 4 }}>初中生</th>
+                <th style={{ border: '1px solid #ccc', padding: 4 }}>空白</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style={{ border: '1px solid #ccc', padding: 4, fontWeight: 'bold' }}>咨询量</td>
+                <td style={{ border: '1px solid #ccc', padding: 4, textAlign: 'center' }}>{populationTotals.合计.咨询量}</td>
+                <td style={{ border: '1px solid #ccc', padding: 4, textAlign: 'center' }}>{populationTotals.大学生.咨询量}</td>
+                <td style={{ border: '1px solid #ccc', padding: 4, textAlign: 'center' }}>{populationTotals['高中、中专'].咨询量}</td>
+                <td style={{ border: '1px solid #ccc', padding: 4, textAlign: 'center' }}>{populationTotals.初中生.咨询量}</td>
+                <td style={{ border: '1px solid #ccc', padding: 4, textAlign: 'center' }}>{populationTotals.空白.咨询量}</td>
+              </tr>
+              <tr>
+                <td style={{ border: '1px solid #ccc', padding: 4, fontWeight: 'bold' }}>上门</td>
+                <td style={{ border: '1px solid #ccc', padding: 4, textAlign: 'center' }}>{populationTotals.合计.上门}</td>
+                <td style={{ border: '1px solid #ccc', padding: 4, textAlign: 'center' }}>{populationTotals.大学生.上门}</td>
+                <td style={{ border: '1px solid #ccc', padding: 4, textAlign: 'center' }}>{populationTotals['高中、中专'].上门}</td>
+                <td style={{ border: '1px solid #ccc', padding: 4, textAlign: 'center' }}>{populationTotals.初中生.上门}</td>
+                <td style={{ border: '1px solid #ccc', padding: 4, textAlign: 'center' }}>{populationTotals.空白.上门}</td>
+              </tr>
+              <tr>
+                <td style={{ border: '1px solid #ccc', padding: 4, fontWeight: 'bold' }}>报名</td>
+                <td style={{ border: '1px solid #ccc', padding: 4, textAlign: 'center' }}>{populationTotals.合计.报名}</td>
+                <td style={{ border: '1px solid #ccc', padding: 4, textAlign: 'center' }}>{populationTotals.大学生.报名}</td>
+                <td style={{ border: '1px solid #ccc', padding: 4, textAlign: 'center' }}>{populationTotals['高中、中专'].报名}</td>
+                <td style={{ border: '1px solid #ccc', padding: 4, textAlign: 'center' }}>{populationTotals.初中生.报名}</td>
+                <td style={{ border: '1px solid #ccc', padding: 4, textAlign: 'center' }}>{populationTotals.空白.报名}</td>
+              </tr>
+              <tr style={{ background: '#e6ffe6' }}>
+                <td style={{ border: '1px solid #ccc', padding: 4, fontWeight: 'bold' }}>上门率</td>
+                <td style={{ border: '1px solid #ccc', padding: 4, textAlign: 'center' }}>{calcRate(populationTotals.合计.上门, populationTotals.合计.咨询量)}</td>
+                <td style={{ border: '1px solid #ccc', padding: 4, textAlign: 'center' }}>{calcRate(populationTotals.大学生.上门, populationTotals.大学生.咨询量)}</td>
+                <td style={{ border: '1px solid #ccc', padding: 4, textAlign: 'center' }}>{calcRate(populationTotals['高中、中专'].上门, populationTotals['高中、中专'].咨询量)}</td>
+                <td style={{ border: '1px solid #ccc', padding: 4, textAlign: 'center' }}>{calcRate(populationTotals.初中生.上门, populationTotals.初中生.咨询量)}</td>
+                <td style={{ border: '1px solid #ccc', padding: 4, textAlign: 'center' }}>{calcRate(populationTotals.空白.上门, populationTotals.空白.咨询量)}</td>
+              </tr>
+              <tr style={{ background: '#e6ffe6' }}>
+                <td style={{ border: '1px solid #ccc', padding: 4, fontWeight: 'bold' }}>总转化率</td>
+                <td style={{ border: '1px solid #ccc', padding: 4, textAlign: 'center' }}>{calcRate(populationTotals.合计.报名, populationTotals.合计.咨询量)}</td>
+                <td style={{ border: '1px solid #ccc', padding: 4, textAlign: 'center' }}>{calcRate(populationTotals.大学生.报名, populationTotals.大学生.咨询量)}</td>
+                <td style={{ border: '1px solid #ccc', padding: 4, textAlign: 'center' }}>{calcRate(populationTotals['高中、中专'].报名, populationTotals['高中、中专'].咨询量)}</td>
+                <td style={{ border: '1px solid #ccc', padding: 4, textAlign: 'center' }}>{calcRate(populationTotals.初中生.报名, populationTotals.初中生.咨询量)}</td>
+                <td style={{ border: '1px solid #ccc', padding: 4, textAlign: 'center' }}>{calcRate(populationTotals.空白.报名, populationTotals.空白.咨询量)}</td>
+              </tr>
+              <tr style={{ background: '#ccffcc' }}>
+                <td style={{ border: '1px solid #ccc', padding: 4, fontWeight: 'bold' }}>当面转化率</td>
+                <td style={{ border: '1px solid #ccc', padding: 4, textAlign: 'center', color: 'red' }}>{calcRate(populationTotals.合计.报名, populationTotals.合计.上门)}</td>
+                <td style={{ border: '1px solid #ccc', padding: 4, textAlign: 'center', color: 'red' }}>{calcRate(populationTotals.大学生.报名, populationTotals.大学生.上门)}</td>
+                <td style={{ border: '1px solid #ccc', padding: 4, textAlign: 'center', color: 'red' }}>{calcRate(populationTotals['高中、中专'].报名, populationTotals['高中、中专'].上门)}</td>
+                <td style={{ border: '1px solid #ccc', padding: 4, textAlign: 'center', color: 'red' }}>{calcRate(populationTotals.初中生.报名, populationTotals.初中生.上门)}</td>
+                <td style={{ border: '1px solid #ccc', padding: 4, textAlign: 'center', color: 'red' }}>{populationTotals.空白.上门 > 0 ? calcRate(populationTotals.空白.报名, populationTotals.空白.上门) : '#DIV/0!'}</td>
+              </tr>
+            </tbody>
+          </table>
+        </Card>
+
+        {/* Tab切换 */}
+        <Tabs
+          activeKey={activeTab}
+          onChange={(key) => setActiveTab(key as TabKey)}
+          items={tabItems.map(item => ({
+            key: item.key,
+            label: item.label,
+          }))}
+        />
+
+        {/* 数据表格 */}
+        <Spin spinning={loading}>
+          <Title level={5} style={{ color: '#52c41a', marginTop: 16 }}>
+            按咨询师及人群转化率分析
+          </Title>
+          <Table
+            columns={consultantColumns}
+            dataSource={consultantData}
+            rowKey="key"
+            size="small"
+            scroll={{ x: 1200 }}
+            pagination={false}
+            bordered
+          />
+
+          <Title level={5} style={{ color: '#52c41a', marginTop: 24 }}>
+            按来源及人群分布
+          </Title>
+          <Table
+            columns={sourceColumns}
+            dataSource={sourceData}
+            rowKey="key"
+            size="small"
+            scroll={{ x: 1400 }}
+            pagination={false}
+            bordered
+          />
+        </Spin>
+      </Card>
+    </NoCopyContainer>
+  )
+}
+
+export default PopulationDataSummary

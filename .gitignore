@@ -1,0 +1,150 @@
+# ----------------------------------------
+# Environment variables (NEVER commit real credentials)
+# ----------------------------------------
+.env
+.env.development
+.env.test
+.env.production
+# Keep only .env.example and .env.*.example files
+
+# ----------------------------------------
+# Project Assets (static prompts/pictures)
+# ----------------------------------------
+prompt/pictures/*.png
+prompt/pictures/*.jpg
+prompt/pictures/*.jpeg
+prompt/pictures/*.gif
+prompt/pictures/*.webp
+prompt/pictures/*.svg
+uploads/**
+# ----------------------------------------
+# Logs
+# ----------------------------------------
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+!backend/
+!backend/app/
+!backend/app/logs/
+!backend/app/logs/**
+!frontend/pages/logs
+# ----------------------------------------
+# Node / Frontend build outputs
+# ----------------------------------------
+node_modules/
+dist/
+dist.zip
+dist-ssr/
+*.local
+
+# ----------------------------------------
+# Editor directories and OS junk
+# ----------------------------------------
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ----------------------------------------
+# Archives
+# ----------------------------------------
+system-wzx.tar.gz
+System-wzx.tar.gz
+*.tar.gz
+*.zip
+
+# ----------------------------------------
+# Python environments
+# ----------------------------------------
+venv/
+**/venv/
+backend/venv/
+.venv/
+**/.venv/
+
+
+# ----------------------------------------
+# Python cache files
+# ----------------------------------------
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+
+# ----------------------------------------
+# Backup folder inside __pycache__ (if exists)
+# ----------------------------------------
+**/__pycache__/backup/
+*.rar
+# backend/app/core/config.py
+# db export data (generated)
+scripts/db/export_data/
+
+# ----------------------------------------
+# Upload folder
+# ----------------------------------------
+upload/
+uploads/student-movement-application/*
+data/
+scripts/db/task/*
+
+# ----------------------------------------
+# IDE / AI Assistant artifacts
+# ----------------------------------------
+.claude/
+.claude-summary.md
+.cursor/
+.cursorignore
+.cursorrules
+.tasks/
+
+# ----------------------------------------
+# Temp / debug files
+# ----------------------------------------
+1.txt
+2.txt
+result.txt
+gitlog.txt
+schema-diff.txt
+nohup.out
+test-results/
+playwright-report/
+
+# ----------------------------------------
+# Generated / local exports
+# ----------------------------------------
+exports/
+temp/
+backend/temp/
+backend/api_response.json
+backend/api_result*.json
+backend/test_api.json
+backend/cookies.txt
+
+# ----------------------------------------
+# Files containing PII / real user data
+# ----------------------------------------
+backend/tools/analyze_missing_users.py
+
+# ----------------------------------------
+# AI assistant prompt files (not real workflows)
+# ----------------------------------------
+.github/workflows/*.md
+.github/workflows/*.md.bak
+.github/workflows/paste.md
+.github/workflows/todo.md
+.github/workflows/*.中文名.md
+
+# ----------------------------------------
+# Server logs with real IPs
+# ----------------------------------------
+docs/dev-notes/serverlog.txt

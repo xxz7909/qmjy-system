@@ -1,0 +1,8 @@
+DB: postgresql+psycopg://postgres:1234@localhost:5432/qmjy
+users.total: 193
+users.by_status:
+  ACTIVE: 193
+users.password_hash.missing: 0
+users.password_hash.bad_format: 0
+users.duplicate_username: 0
+users.duplicate_email: 0
